@@ -8,8 +8,37 @@ document.addEventListener('DOMContentLoaded', function () {
     if (burgerBtn && mainNav) {
         burgerBtn.addEventListener('click', function () {
             mainNav.classList.toggle('nav--open');
+            burgerBtn.classList.toggle('active');
+            document.body.classList.toggle('menu-open');
         });
     }
+
+    // Меню сыртын басқанда жабу
+    document.addEventListener('click', function (e) {
+        const nav = document.getElementById('mainNav');
+        const burger = document.getElementById('burgerBtn');
+        if (nav && burger) {
+            if (!nav.contains(e.target) && !burger.contains(e.target)) {
+                nav.classList.remove('nav--open');
+                burger.classList.remove('active');
+                document.body.classList.remove('menu-open');
+            }
+        }
+    });
+
+    // Менюдегі сілтемені басқанда жабу
+    const navLinks = document.querySelectorAll('.nav__link');
+    navLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+            const nav = document.getElementById('mainNav');
+            const burger = document.getElementById('burgerBtn');
+            if (nav && burger) {
+                nav.classList.remove('nav--open');
+                burger.classList.remove('active');
+                document.body.classList.remove('menu-open');
+            }
+        });
+    });
 
     // Auto-hide flash messages after 5 seconds
     const flashes = document.querySelectorAll('.flash');
