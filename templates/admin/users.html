@@ -1,0 +1,42 @@
+@'
+{% extends "base.html" %}
+{% block title %}Пайдаланушылар - Админ{% endblock %}
+{% block content %}
+<div class="container" style="padding: 40px 24px;">
+    <div class="page-head">
+        <h1>👤 Пайдаланушылар</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn--outline">← Артқа</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Аты-жөні</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Қала</th>
+                    <th>Рөлі</th>
+                    <th>Тіркелген</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td>{{ u.full_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone }}</td>
+                    <td>{{ u.city }}</td>
+                    <td>{% if u.role == 'admin' %}<span style="color: #FF6A00; font-weight: 700;">Админ</span>{% else %}<span style="color: #6B7080;">Пайдаланушы</span>{% endif %}</td>
+                    <td>{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath "C:\Users\Admin\PycharmProjects\poshtaaaa\templates\admin\users.html" -Encoding UTF8
+
+Write-Host "✓ users.html түзетілді!" -ForegroundColor Green

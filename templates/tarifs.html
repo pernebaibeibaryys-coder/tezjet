@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Тарифтер{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2>💰 Тарифтер</h2>
+            <p>Сізге қолайлы посылка түрін таңдаңыз</p>
+        </div>
+
+        <div class="pricing-grid">
+            {% set icons = {'document': '📄', 'small': '📦', 'medium': '📫', 'large': '🗳️'} %}
+            {% for key, info in package_types.items() %}
+            <div class="price-card">
+                <div class="price-card__icon">{{ icons.get(key, '📦') }}</div>
+                <h3>{{ info.name }}</h3>
+                <div class="price-card__price">{{ info.base_price }} ₸</div>
+                <div class="price-card__sub">
+                    {% if info.per_kg > 0 %}
+                        + {{ info.per_kg }} ₸ / әр келесі кг
+                    {% else %}
+                        Базалық баға
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-card form-card--wide" style="margin-top:50px;">
+            <h2>ℹ️ Қосымша ақпарат</h2>
+            <ul style="margin-top:16px; padding-left:20px; list-style:disc; color:var(--text-muted); font-size:14.5px; line-height:2;">
+                <li>Қала ішілік жеткізу — 1 жұмыс күні</li>
+                <li>Қалааралық жеткізу (ірі қалалар арасында) — 2 жұмыс күні</li>
+                <li>Қалааралық жеткізу (басқа аймақтар) — 3-5 жұмыс күні</li>
+                <li>Қалааралық жөнелтілімдерге +500 ₸ қосымша ақы алынады</li>
+                <li>Жүк құнын сақтандыру қызметі қол жетімді (декларацияланған құн бойынша)</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Басты бет{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__inner">
+        <div>
+            <span class="hero__tag">🚀 Қазақстан бойынша №1 жеткізу</span>
+            <h1>Посылкаңызды Қазақстанның кез келген нүктесіне жылдам жеткіземіз</h1>
+            <p>TezJet — заманауи логистика платформасы. Онлайн тапсырыс беріңіз, бағаны есептеңіз және жөнелтілімді нақты уақытта бақылаңыз.</p>
+            <div class="hero__actions">
+                <a href="{{ url_for('new_parcel') if session.get('user_id') else url_for('register') }}" class="btn btn--primary btn--lg">Посылка жіберу</a>
+                <a href="{{ url_for('calculate') }}" class="btn btn--outline btn--lg" style="background:white;">Бағаны есептеу</a>
+            </div>
+            <div class="hero__stats">
+                <div>
+                    <div class="hero__stat-num">{{ branch_count }}+</div>
+                    <div class="hero__stat-label">Бөлімшелер</div>
+                </div>
+                <div>
+                    <div class="hero__stat-num">{{ parcel_count }}+</div>
+                    <div class="hero__stat-label">Жеткізілген посылка</div>
+                </div>
+                <div>
+                    <div class="hero__stat-num">20</div>
+                    <div class="hero__stat-label">Қала қамтылған</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero__track-card">
+            <h3>📦 Жөнелтілімді бақылау</h3>
+            <p class="muted">Трек-нөміріңізді енгізіп, посылканың қазіргі орналасуын біліңіз</p>
+            <form action="{{ url_for('track') }}" method="GET">
+                <div class="form-group">
+                    <label>Трек-нөмір</label>
+                    <input type="text" name="tracking_number" class="form-control" placeholder="Мысалы: TJ123456789KZ" required>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block">Іздеу</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="section section--alt">
+    <div class="container">
+        <div class="section__head">
+            <h2>Неліктен TezJet таңдайды?</h2>
+            <p>Біз сізге ең жылдам, сенімді және ыңғайлы жеткізу қызметін ұсынамыз</p>
+        </div>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-card__icon">⚡</div>
+                <h3>Жылдам жеткізу</h3>
+                <p>Қала ішінде 1 күнде, қалааралық 2-5 күн ішінде жеткіземіз</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card__icon">📍</div>
+                <h3>Нақты уақытта трекинг</h3>
+                <p>Посылканың қай жерде екенін әр уақытта біліп отырыңыз</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card__icon">🏢</div>
+                <h3>20+ бөлімше</h3>
+                <p>Қазақстанның барлық ірі қалаларында бөлімшелеріміз бар</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card__icon">🔒</div>
+                <h3>Сақтандыру</h3>
+                <p>Жүгіңіздің құнын сақтандырып, толық қауіпсіздікпен жеткіземіз</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2>Қалай жұмыс істейді</h2>
+            <p>3 қарапайым қадамда посылкаңызды жіберіңіз</p>
+        </div>
+        <div class="steps">
+            <div class="step-card">
+                <div class="step-card__num">1</div>
+                <h3>Тіркеліп, тапсырыс беріңіз</h3>
+                <p>Жіберуші мен алушы мәліметтерін енгізіп, посылка түрін таңдаңыз</p>
+            </div>
+            <div class="step-card">
+                <div class="step-card__num">2</div>
+                <h3>Трек-нөмір алыңыз</h3>
+                <p>Жүйе сізге бірегей трек-нөмір береді — соны сақтап қойыңыз</p>
+            </div>
+            <div class="step-card">
+                <div class="step-card__num">3</div>
+                <h3>Бақылап, қабылдаңыз</h3>
+                <p>Жөнелтілім жолын қадағалап, уақытында алушыға жеткізіледі</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

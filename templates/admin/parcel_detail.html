@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Посылка №{{ parcel.tracking_number }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 24px;">
+    <div class="page-head">
+        <h1>📦 Посылка: {{ parcel.tracking_number }}</h1>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('admin_parcels') }}" class="btn btn--outline">← Артқа</a>
+            <button onclick="window.print()" class="btn btn--primary" style="background: #2563EB;">🖨️</button>
+        </div>
+    </div>
+
+    <!-- Статус карточкасы -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <div style="font-size: 12px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Қазіргі статус</div>
+            <div style="font-size: 24px; font-weight: 800;
+                {% if parcel.status == 'Жеткізілді' %}color: #16A34A;
+                {% elif parcel.status == 'Қайтарылды' %}color: #DC2626;
+                {% elif parcel.status == 'Қабылданды' %}color: #E85D00;
+                {% elif parcel.status == 'Жолда' %}color: #1D4ED8;
+                {% else %}color: #6B7080;{% endif %}
+            ">
+                {% if parcel.status == 'Қабылданды' %}📦
+                {% elif parcel.status == 'Сұрыптау орталығында' %}🔄
+                {% elif parcel.status == 'Жолда' %}🚚
+                {% elif parcel.status == 'Жеткізу бөлімшесінде' %}🏢
+                {% elif parcel.status == 'Жеткізушіде' %}📬
+                {% elif parcel.status == 'Жеткізілді' %}✅
+                {% elif parcel.status == 'Қайтарылды' %}↩️
+                {% endif %}
+                {{ parcel.status }}
+            </div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 12px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Қабылдау коды</div>
+            <div style="font-size: 28px; font-weight: 800; color: #FF6A00; font-family: monospace; letter-spacing: 4px;">{{ parcel.pickup_code }}</div>
+        </div>
+    </div>
+
+    <!-- Жіберуші / Алушы -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+        <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 20px;">
+            <h3 style="font-size: 14px; color: #6B7080; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">📤 Жіберуші</h3>
+            <p style="font-weight: 700; font-size: 16px;">{{ parcel.sender_name }}</p>
+            <p style="color: #6B7080;">📞 {{ parcel.sender_phone }}</p>
+            <p style="color: #6B7080;">📍 {{ parcel.sender_city }}, {{ parcel.sender_address }}</p>
+            <p style="color: #6B7080;">📌 Бөлімше индексі: <strong>{{ parcel.sender_branch_index }}</strong></p>
+        </div>
+        <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 20px;">
+            <h3 style="font-size: 14px; color: #6B7080; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">📥 Алушы</h3>
+            <p style="font-weight: 700; font-size: 16px;">{{ parcel.receiver_name }}</p>
+            <p style="color: #6B7080;">📞 {{ parcel.receiver_phone }}</p>
+            <p style="color: #6B7080;">📍 {{ parcel.receiver_city }}, {{ parcel.receiver_address }}</p>
+            <p style="color: #6B7080;">📌 Бөлімше индексі: <strong>{{ parcel.receiver_branch_index }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Уақыт ақпараты -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
+        <div style="background: #f0f7ff; border-radius: 10px; padding: 16px; border: 1px solid #dbeafe; text-align: center;">
+            <div style="font-size: 11px; color: #6B7080; text-transform: uppercase; font-weight: 700;">📅 Қабылданған уақыт</div>
+            <div style="font-weight: 700; font-size: 16px; color: #1D4ED8;">{{ parcel.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+        </div>
+        <div style="background: #fef3c7; border-radius: 10px; padding: 16px; border: 1px solid #fde68a; text-align: center;">
+            <div style="font-size: 11px; color: #6B7080; text-transform: uppercase; font-weight: 700;">⏱️ Болжамды жеткізу</div>
+            <div style="font-weight: 700; font-size: 16px; color: #D97706;">{{ parcel.estimated_delivery.strftime('%d.%m.%Y %H:%M') if parcel.estimated_delivery else '—' }}</div>
+        </div>
+        <div style="background: #dcfce7; border-radius: 10px; padding: 16px; border: 1px solid #bbf7d0; text-align: center;">
+            <div style="font-size: 11px; color: #6B7080; text-transform: uppercase; font-weight: 700;">✅ Жеткізілген уақыт</div>
+            <div style="font-weight: 700; font-size: 16px; color: #16A34A;">{{ parcel.delivered_at.strftime('%d.%m.%Y %H:%M') if parcel.delivered_at else '—' }}</div>
+        </div>
+    </div>
+
+    <!-- Посылка параметрлері -->
+    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; background: #f8f9fa; border-radius: 10px; padding: 16px; margin-bottom: 24px; text-align: center;">
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Түрі</div>
+            <div style="font-weight: 600;">{{ parcel.package_type }}</div>
+        </div>
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Салмағы</div>
+            <div style="font-weight: 600;">{{ parcel.weight }} кг</div>
+        </div>
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Бағасы</div>
+            <div style="font-weight: 700; color: #FF6A00;">{{ parcel.price }} ₸</div>
+        </div>
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Төлем</div>
+            <div style="font-weight: 600;">{{ parcel.payment_status }}</div>
+        </div>
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Сипаттама</div>
+            <div style="font-weight: 600;">{{ parcel.description or '—' }}</div>
+        </div>
+        <div>
+            <div style="font-size: 10px; color: #6B7080; text-transform: uppercase; font-weight: 700;">Құны</div>
+            <div style="font-weight: 600;">{{ parcel.declared_value }} ₸</div>
+        </div>
+    </div>
+
+    <!-- Статус жаңарту -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 24px;">
+        <h3 style="margin-bottom: 16px;">✏️ Статусты жаңарту</h3>
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select name="status" class="form-control" required>
+                        {% for s in statuses %}
+                        <option value="{{ s }}" {% if s == parcel.status %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Орналасқан жері</label>
+                    <input type="text" name="location" class="form-control" placeholder="Қала, бөлімше" value="{{ history|last|attr('location') or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Бөлімше индексі</label>
+                    <select name="branch_index" class="form-control">
+                        <option value="">Таңдаңыз</option>
+                        {% for b in branches %}
+                        <option value="{{ b.index }}">{{ b.name }} ({{ b.index }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Комментарий</label>
+                    <input type="text" name="comment" class="form-control" placeholder="Қосымша ақпарат">
+                </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Жаңарту</button>
+        </form>
+    </div>
+
+    <!-- Трекинг тарихы -->
+    <h3 style="margin-bottom: 16px;">📍 Жөнелтілім тарихы</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Статус</th>
+                    <th>Орналасқан жері</th>
+                    <th>Бөлімше индексі</th>
+                    <th>Уақыты</th>
+                    <th>Комментарий</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history|reverse %}
+                <tr style="{% if loop.index == 1 %}background: #FF6A00; color: white;{% endif %}">
+                    <td>
+                        <strong>
+                            {% if h.status == 'Қабылданды' %}📦
+                            {% elif h.status == 'Сұрыптау орталығында' %}🔄
+                            {% elif h.status == 'Жолда' %}🚚
+                            {% elif h.status == 'Жеткізу бөлімшесінде' %}🏢
+                            {% elif h.status == 'Жеткізушіде' %}📬
+                            {% elif h.status == 'Жеткізілді' %}✅
+                            {% elif h.status == 'Қайтарылды' %}↩️
+                            {% endif %}
+                            {{ h.status }}
+                        </strong>
+                    </td>
+                    <td>{{ h.location or '-' }}</td>
+                    <td>{{ h.branch_index or '-' }}</td>
+                    <td>{{ h.timestamp.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>{{ h.comment or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top: 16px; display: flex; gap: 10px;">
+        <a href="{{ url_for('track', tracking_number=parcel.tracking_number) }}" class="btn btn--primary" target="_blank">🔍 Трекинг бетінде көру</a>
+    </div>
+</div>
+
+<style>
+@media print {
+    .header, .footer, .btn, form, .page-head .btn {
+        display: none !important;
+    }
+    .container {
+        padding: 20px !important;
+    }
+}
+</style>
+{% endblock %}

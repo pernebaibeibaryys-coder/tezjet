@@ -1,0 +1,86 @@
+@'
+{% extends "base.html" %}
+{% block title %}Бөлімшелер - Админ{% endblock %}
+{% block content %}
+<div class="container" style="padding: 40px 24px;">
+    <div class="page-head">
+        <h1>🏢 Бөлімшелерді басқару</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn--outline">← Артқа</a>
+    </div>
+
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 16px;">➕ Жаңа бөлімше қосу</h3>
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Бөлімше аты</label>
+                    <input type="text" name="name" class="form-control" required placeholder="TezJet ...">
+                </div>
+                <div class="form-group">
+                    <label>Қала</label>
+                    <select name="city" class="form-control" required>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Микрорайон</label>
+                    <input type="text" name="district" class="form-control" required placeholder="Микрорайон аты">
+                </div>
+                <div class="form-group">
+                    <label>Мекенжай</label>
+                    <input type="text" name="address" class="form-control" required placeholder="Көше, үй №">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="text" name="phone" class="form-control" placeholder="+7 700 000 00 00">
+                </div>
+                <div class="form-group">
+                    <label>Жұмыс уақыты</label>
+                    <input type="text" name="work_hours" class="form-control" placeholder="09:00 - 20:00">
+                </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Қосу</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Аты</th>
+                    <th>Қала</th>
+                    <th>Микрорайон</th>
+                    <th>Мекенжай</th>
+                    <th>Индекс</th>
+                    <th>Әрекет</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in branches %}
+                <tr>
+                    <td>{{ b.name }}</td>
+                    <td>{{ b.city }}</td>
+                    <td>{{ b.district }}</td>
+                    <td>{{ b.address }}</td>
+                    <td><strong>{{ b.index }}</strong></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_branch', branch_id=b.id) }}" style="display:inline;">
+                            <button type="submit" style="padding: 5px 12px; font-size: 12px; background: #DC2626; color: white; border: none; border-radius: 5px; cursor: pointer;">Жою</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+'@ | Out-File -FilePath "C:\Users\Admin\PycharmProjects\poshtaaaa\templates\admin\branches.html" -Encoding UTF8
+
+Write-Host "✓ branches.html жасалды!" -ForegroundColor Green

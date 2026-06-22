@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Баға калькуляторы{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2>🧮 Баға калькуляторы</h2>
+            <p>Посылкаңыздың жеткізу құнын есептеңіз</p>
+        </div>
+
+        <div class="form-card form-card--wide">
+            <form method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Посылка түрі</label>
+                        <select name="package_type" class="form-control" required>
+                            {% for key, info in package_types.items() %}
+                            <option value="{{ key }}">{{ info.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Салмағы (кг)</label>
+                        <input type="number" name="weight" id="weightInput" class="form-control" value="1" min="0.1" step="0.1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Жіберуші қаласы</label>
+                        <select name="sender_city" class="form-control" required>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Алушы қаласы</label>
+                        <select name="receiver_city" class="form-control" required>
+                            {% for city in cities %}
+                            <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn--primary btn--block btn--lg">Есептеу</button>
+            </form>
+
+            {% if result %}
+            <div class="calc-result">
+                <div>
+                    <div class="calc-result__label">Жеткізу құны</div>
+                    <div class="calc-result__price">{{ result.price }} ₸</div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="calc-result__label">Болжамды мерзім</div>
+                    <div style="font-size:20px; font-weight:700;">{{ result.days }} күн</div>
+                    <div style="font-size:13px; color:rgba(255,255,255,0.6);">{{ result.package_name }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

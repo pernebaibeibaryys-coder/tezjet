@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Жаңа посылка{% endblock %}
+{% block content %}
+<div class="container" style="padding: 40px 24px;">
+    <div class="form-card form-card--wide">
+        <h2>📦 Жаңа посылка тіркеу</h2>
+        <p class="muted">Жіберуші мен алушы туралы толық мәлімет енгізіңіз</p>
+
+        <form method="POST">
+            <div class="form-section-title">Жіберуші мәліметтері</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Аты-жөні</label>
+                    <input type="text" name="sender_name" class="form-control" value="{{ user.full_name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" name="sender_phone" class="form-control" value="{{ user.phone }}" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Қала</label>
+                    <select name="sender_city" class="form-control" required>
+                        {% for city in cities %}
+                        <option value="{{ city }}" {% if city == user.city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Мекенжай</label>
+                    <input type="text" name="sender_address" class="form-control" value="{{ user.address }}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Жіберуші бөлімшесі</label>
+                <select name="sender_branch_index" class="form-control" required>
+                    <option value="">Бөлімше таңдаңыз</option>
+                    {% for branch in branches %}
+                    <option value="{{ branch.index }}">{{ branch.name }} ({{ branch.index }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-section-title">Алушы мәліметтері</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Аты-жөні</label>
+                    <input type="text" name="receiver_name" class="form-control" required placeholder="Алушының аты-жөні">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" name="receiver_phone" class="form-control" required placeholder="+7 700 000 00 00">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Қала</label>
+                    <select name="receiver_city" class="form-control" required>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Мекенжай</label>
+                    <input type="text" name="receiver_address" class="form-control" required placeholder="Көше, үй №, пәтер">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Алушы бөлімшесі</label>
+                <select name="receiver_branch_index" class="form-control" required>
+                    <option value="">Бөлімше таңдаңыз</option>
+                    {% for branch in branches %}
+                    <option value="{{ branch.index }}">{{ branch.name }} ({{ branch.index }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-section-title">Посылка мәліметтері</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Посылка түрі</label>
+                    <select name="package_type" class="form-control" required>
+                        {% for key, info in package_types.items() %}
+                        <option value="{{ key }}">{{ info.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Салмағы (кг)</label>
+                    <input type="number" name="weight" class="form-control" value="1" min="0.1" step="0.1" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Сипаттама</label>
+                    <input type="text" name="description" class="form-control" placeholder="Не жіберіп жатырсыз?">
+                </div>
+                <div class="form-group">
+                    <label>Декларацияланған құны (₸)</label>
+                    <input type="number" name="declared_value" class="form-control" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--block btn--lg" style="margin-top:10px;">Посылканы тіркеу</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

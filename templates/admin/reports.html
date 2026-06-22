@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Есептер - Админ{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 24px;">
+    <div class="page-head">
+        <h1>📊 Есептер және статистика</h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn--outline">← Артқа</a>
+    </div>
+
+    <!-- Жалпы статистика карточкалары -->
+    <div class="stat-cards">
+        <div class="stat-card">
+            <div class="stat-card__icon">📦</div>
+            <div class="stat-card__num">{{ total_parcels }}</div>
+            <div class="stat-card__label">Барлық посылкалар</div>
+        </div>
+        <div class="stat-card" style="border-color: #16A34A;">
+            <div class="stat-card__icon">✅</div>
+            <div class="stat-card__num">{{ status_stats|selectattr('0', 'equalto', 'Жеткізілді')|map(attribute='1')|first|default(0) }}</div>
+            <div class="stat-card__label">Жеткізілген</div>
+        </div>
+        <div class="stat-card" style="border-color: #D97706;">
+            <div class="stat-card__icon">⏱️</div>
+            <div class="stat-card__num">{{ avg_delivery_time }} сағ</div>
+            <div class="stat-card__label">Орташа жеткізу уақыты</div>
+        </div>
+        <div class="stat-card" style="border-color: #2563EB;">
+            <div class="stat-card__icon">🏙️</div>
+            <div class="stat-card__num">{{ city_stats|length }}</div>
+            <div class="stat-card__label">Қалалар</div>
+        </div>
+    </div>
+
+    <!-- Статус бойынша статистика -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 16px;">📌 Статус бойынша бөлініс</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+            {% for status, count in status_stats %}
+            <div style="background: #f8f9fa; padding: 14px; border-radius: 8px; text-align: center; border-left: 4px solid
+                {% if status == 'Жеткізілді' %}#16A34A
+                {% elif status == 'Қайтарылды' %}#DC2626
+                {% elif status == 'Қабылданды' %}#FF6A00
+                {% elif status == 'Жолда' %}#2563EB
+                {% else %}#6B7080{% endif %};">
+                <div style="font-size: 22px; font-weight: 800; color: #FF6A00;">{{ count }}</div>
+                <div style="font-size: 13px; color: #6B7080;">
+                    {% if status == 'Қабылданды' %}📦
+                    {% elif status == 'Сұрыптау орталығында' %}🔄
+                    {% elif status == 'Жолда' %}🚚
+                    {% elif status == 'Жеткізу бөлімшесінде' %}🏢
+                    {% elif status == 'Жеткізушіде' %}📬
+                    {% elif status == 'Жеткізілді' %}✅
+                    {% elif status == 'Қайтарылды' %}↩️
+                    {% endif %}
+                    {{ status }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Соңғы 30 күндегі посылкалар -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 16px;">📅 Соңғы 30 күндегі посылкалар</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; min-height: 100px;">
+            {% for stat in daily_stats %}
+            <div style="flex: 1; min-width: 30px; text-align: center;">
+                <div style="background: #FF6A00; height: {{ (stat.count / (daily_stats|map(attribute='count')|max or 1) * 80) + 10 }}px; border-radius: 4px 4px 0 0; min-height: 10px; max-height: 100px; width: 100%;"></div>
+                <div style="font-size: 11px; color: #6B7080; margin-top: 4px; transform: rotate(-45deg); white-space: nowrap;">{{ stat.date[5:] }}</div>
+                <div style="font-size: 12px; font-weight: 700;">{{ stat.count }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Қала бойынша статистика -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 16px;">🏙️ Қала бойынша</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Қала</th>
+                        <th>Посылка саны</th>
+                        <th>Жалпы сома</th>
+                        <th>Орташа баға</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for city, total, total_price in city_stats %}
+                    <tr>
+                        <td><strong>{{ city }}</strong></td>
+                        <td>{{ total }}</td>
+                        <td>{{ "%.0f"|format(total_price or 0) }} ₸</td>
+                        <td>{{ "%.0f"|format((total_price or 0) / total if total > 0 else 0) }} ₸</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Белсенді пайдаланушылар -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 16px;">👤 Белсенді пайдаланушылар (ТОП 10)</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Пайдаланушы</th>
+                        <th>Посылка саны</th>
+                        <th>Жалпы сома</th>
+                        <th>Орташа баға</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in user_stats %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ user.full_name or 'Қонақ' }}</strong></td>
+                        <td>{{ user.parcel_count or 0 }}</td>
+                        <td>{{ "%.0f"|format(user.total_spent or 0) }} ₸</td>
+                        <td>{{ "%.0f"|format((user.total_spent or 0) / (user.parcel_count or 1)) }} ₸</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Соңғы посылкалар -->
+    <div style="background: white; border-radius: 14px; border: 1px solid #E7E8EC; padding: 24px;">
+        <h3 style="margin-bottom: 16px;">🕐 Соңғы 10 посылка</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Трек-нөмір</th>
+                        <th>Жіберуші</th>
+                        <th>Алушы</th>
+                        <th>Бағыт</th>
+                        <th>Статус</th>
+                        <th>Қабылданған уақыт</th>
+                        <th>Жеткізілу уақыты</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_parcels %}
+                    <tr>
+                        <td><a href="{{ url_for('admin_parcel_detail', parcel_id=p.id) }}" style="color: #FF6A00; font-weight: 700; font-family: monospace;">{{ p.tracking_number }}</a></td>
+                        <td>{{ p.sender_name }}</td>
+                        <td>{{ p.receiver_name }}</td>
+                        <td>{{ p.sender_city }} → {{ p.receiver_city }}</td>
+                        <td>
+                            <span class="status-badge status-badge--transit" style="
+                                {% if p.status == 'Жеткізілді' %}background: #DCFCE7; color: #15803D;
+                                {% elif p.status == 'Қайтарылды' %}background: #FEE2E2; color: #B91C1C;
+                                {% elif p.status == 'Қабылданды' %}background: #FFF1E6; color: #E85D00;
+                                {% elif p.status == 'Жолда' %}background: #DBEAFE; color: #1D4ED8;
+                                {% else %}background: #F3F4F6; color: #6B7080;{% endif %}
+                            ">{{ p.status }}</span>
+                        </td>
+                        <td style="font-size: 13px;">{{ p.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                        <td style="font-size: 13px;">{{ p.delivered_at.strftime('%d.%m.%Y %H:%M') if p.delivered_at else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PDF/Excel жүктеу -->
+    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+        <button onclick="window.print()" class="btn btn--primary" style="background: #2563EB;">
+            🖨️ Басып шығару
+        </button>
+    </div>
+</div>
+
+<style>
+@media print {
+    .header, .footer, .page-head .btn, .btn--outline, .btn--primary {
+        display: none !important;
+    }
+    .stat-cards, .table-wrap, .container {
+        background: white !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %}

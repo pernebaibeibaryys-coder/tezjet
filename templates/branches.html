@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Бөлімшелер{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2>🏢 Бөлімшелер</h2>
+            <p>Қазақстанның барлық ірі қалаларында қызмет көрсетеміз</p>
+        </div>
+
+        <div class="branch-filters">
+            <a href="{{ url_for('branches') }}" class="{{ 'active' if not selected_city }}">Барлығы</a>
+            {% for city in cities %}
+            <a href="{{ url_for('branches', city=city) }}" class="{{ 'active' if selected_city == city }}">{{ city }}</a>
+            {% endfor %}
+        </div>
+
+        {% if branches %}
+        <div class="branch-grid">
+            {% for b in branches %}
+            <div class="branch-card">
+                <div class="branch-card__city">{{ b.city }}</div>
+                <h3>{{ b.name }}</h3>
+                <div class="row">📍 {{ b.address }}</div>
+                <div class="row">📞 {{ b.phone or '—' }}</div>
+                <div class="row">🕒 {{ b.work_hours }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align:center; color:var(--text-muted); padding: 40px 0;">Бұл қалада әзірге бөлімше жоқ</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
