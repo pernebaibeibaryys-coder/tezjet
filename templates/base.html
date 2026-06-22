@@ -15,13 +15,32 @@
                 <span class="logo__icon">⚡</span>
                 <span class="logo__text">Tez<span class="logo__accent">Jet</span></span>
             </a>
+
+            <!-- Негізгі навигация -->
             <nav class="nav" id="mainNav">
                 <a href="{{ url_for('index') }}" class="nav__link">Басты бет</a>
                 <a href="{{ url_for('track') }}" class="nav__link">Трекинг</a>
                 <a href="{{ url_for('tarifs') }}" class="nav__link">Тарифтер</a>
                 <a href="{{ url_for('calculate') }}" class="nav__link">Калькулятор</a>
                 <a href="{{ url_for('branches') }}" class="nav__link">Бөлімшелер</a>
+
+                <!-- Мобильді версиядағы әрекеттер (меню ішінде) -->
+                <div class="nav__actions-mobile">
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn--ghost">Админ панель</a>
+                        {% else %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn--ghost">Кабинетім</a>
+                        {% endif %}
+                        <a href="{{ url_for('logout') }}" class="btn btn--outline">Шығу</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn--primary">Кіру</a>
+                        <a href="{{ url_for('register') }}" class="btn btn--outline">Тіркелу</a>
+                    {% endif %}
+                </div>
             </nav>
+
+            <!-- Десктоп версиядағы әрекеттер -->
             <div class="header__actions">
                 {% if session.get('user_id') %}
                     {% if session.get('role') == 'admin' %}
@@ -35,11 +54,13 @@
                     <a href="{{ url_for('register') }}" class="btn btn--primary">Тіркелу</a>
                 {% endif %}
             </div>
+
             <button class="burger" id="burgerBtn" aria-label="Меню">
                 <span></span><span></span><span></span>
             </button>
         </div>
     </header>
+
     <main class="main">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
@@ -54,6 +75,7 @@
         {% endwith %}
         {% block content %}{% endblock %}
     </main>
+
     <footer class="footer">
         <div class="container footer__inner">
             <div class="footer__col">
@@ -86,6 +108,7 @@
             <div class="container">© 2026 TezJet. Барлық құқықтар қорғалған. (Демо жоба / прототип)</div>
         </div>
     </footer>
+
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
